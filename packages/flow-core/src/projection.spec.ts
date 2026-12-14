@@ -115,6 +115,20 @@ describe("projectFlow", () => {
     expect(condToEnd[0]?.trigger).toBe("onX");
   });
 
+  it("keeps node.timeout, retargeting it past removed nodes (or dropping it when nothing kept is reachable)", () => {
+    const withTimeout: FlowDoc = {
+      ...doc,
+      nodes: doc.nodes.map((n) =>
+        n.id === "form1" ? { ...n, timeout: { target: "act1", label: "late" } } : n.id === "cond1" ? { ...n, timeout: { target: "cond1" } } : n,
+      ),
+    };
+    const out = projectFlow(withTimeout, { keep: ["form", "condition"] });
+    expect(out.nodes.find((n) => n.id === "form1")?.timeout).toEqual({ target: "end", label: "late" });
+    expect(out.nodes.find((n) => n.id === "cond1")?.timeout).toEqual({ target: "cond1" });
+    const ghost = projectFlow({ ...doc, nodes: doc.nodes.map((n) => (n.id === "form1" ? { ...n, timeout: { target: "ghost" } } : n)) }, { keep: ["form"] });
+    expect(ghost.nodes.find((n) => n.id === "form1")?.timeout).toBeUndefined();
+  });
+
   it("does not mutate the input doc", () => {
     const snapshot = JSON.stringify(doc);
     projectFlow(doc, { keep: [] });
