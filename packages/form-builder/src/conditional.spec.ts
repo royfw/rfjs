@@ -69,12 +69,26 @@ describe('evaluateConditional', () => {
     });
   });
 
-  it('returns false instead of throwing when a value cannot be cast (cleared Number input)', () => {
+  // A cleared Number input stores null, so it goes through data-filter's null/missing semantics.
+  it('evaluates a cleared Number field (null) with null semantics', () => {
+    const lt: ConditionalRule = {
+      logic: 'and',
+      filters: [{ field: 'amount', dataType: 'numeric', operator: 'lt', value: 100 }],
+    };
+    const isnull: ConditionalRule = {
+      logic: 'and',
+      filters: [{ field: 'amount', dataType: 'numeric', operator: 'isnull' }],
+    };
+    expect(evaluateConditional(lt, { amount: null })).toBe(false);
+    expect(evaluateConditional(isnull, { amount: null })).toBe(true);
+    expect(evaluateConditional(lt, { amount: '50' })).toBe(true);
+  });
+
+  it('surfaces a rule data-filter cannot evaluate instead of hiding it', () => {
     const rule: ConditionalRule = {
       logic: 'and',
-      filters: [{ field: 'amount', dataType: 'numeric', operator: 'gt', value: 100 }],
+      filters: [{ field: 'amount', dataType: 'numeric', operator: 'lt', value: 100 }],
     };
-    expect(evaluateConditional(rule, { amount: '' })).toBe(false);
-    expect(evaluateConditional(rule, { amount: '150' })).toBe(true);
+    expect(() => evaluateConditional(rule, { amount: 'abc' })).toThrow(/cannot cast/);
   });
 });

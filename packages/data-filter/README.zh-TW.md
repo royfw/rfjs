@@ -101,7 +101,9 @@ resolvePath(data, 'user.missing', { fallbackOnEmpty: false }); // null instead o
 | `boolean` | 接受 `::boolean` 接受的值:真正的布林,以及 `true/false/t/f/yes/no/y/n/on/off/1/0`(去空白、不分大小寫);其他值**拋錯** | `ok: "否"` 配 `eq true` → 拋錯 |
 | `date` | 用 `new Date(...)` 解析;解析不了的日期不會符合任何條件(行為不變) | |
 
-- 單值欄位上,`neq` 永遠是 `eq` 的相反。
+- 單值欄位上,`neq` 永遠是 `eq` 的相反。欄位值是陣列時(例如 `dataType: 'string'` 配
+  `tags: ["a", "b"]`)兩者刻意不互為相反:`eq` 是每個元素都等於該值,`neq` 是該值不存在。
+  所以 `["a", "b"]` 對 `"a"` 兩者都是 false。
 - `isnull` / `isnotnull` 不轉型,所以不會拋錯。
 - 欄位不存在或為 `null` 時行為不變:`eq` 為 false,`neq` 為 true。
 - 不做四捨五入:`0.1 + 0.2` `eq 0.3` 為 false,跟 SQL 一樣。

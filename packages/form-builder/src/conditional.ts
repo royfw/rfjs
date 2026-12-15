@@ -11,10 +11,6 @@ export type ConditionalRule = FilterMatchQuery;
  * - `rule` is `undefined` (no condition — always visible), or
  * - the rule's filter group matches `values`.
  *
- * Returns `false` (field hidden) when data-filter throws, e.g. a numeric rule
- * over a cleared Number input (`""` cannot be cast to numeric, see data-filter
- * "Type coercion"). A visibility check must never crash the render.
- *
  * Uses the SYNC `matchQuery` — safe for React render (no await).
  */
 export function evaluateConditional(
@@ -22,9 +18,5 @@ export function evaluateConditional(
   values: Record<string, unknown>,
 ): boolean {
   if (!rule) return true;
-  try {
-    return matchQuery(values as ObjectData, rule);
-  } catch {
-    return false;
-  }
+  return matchQuery(values as ObjectData, rule);
 }

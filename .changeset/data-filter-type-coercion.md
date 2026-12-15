@@ -1,6 +1,7 @@
 ---
 "@rfjs/data-filter": minor
 "@rfjs/form-builder": patch
+"@rfjs/form-builder-ui": patch
 ---
 
 data-filter: coerce values like the legacy SQL dialect (`#>>` text, then cast by `dataType`) so `eq` and `neq` are complements (#318).
@@ -12,4 +13,6 @@ data-filter: coerce values like the legacy SQL dialect (`#>>` text, then cast by
 
 **Breaking for callers:** `matchQuery` and friends can now throw on rows whose values cannot be cast. Catch it where a row may hold dirty data.
 
-form-builder: `evaluateConditional` returns `false` (field hidden) instead of throwing when a rule cannot be evaluated, e.g. a numeric rule over a cleared Number input (`""`), so the form never crashes during render.
+form-builder-ui: a cleared Number input now stores `null` instead of `""`, so a numeric conditional evaluates it as an empty value (`lt 100` false, `isnull` true) instead of throwing. Non-empty values are still strings. `defaultValues` holding `""` for a Number field (old saved data) is read as `null`. The live `onPayloadChange` data shows `amount: null` where it used to show `""`.
+
+form-builder: `configToZod` treats `null` like `""`: an optional field is omitted (never coerced to `0`) and a required one fails with "Required".

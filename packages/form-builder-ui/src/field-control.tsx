@@ -408,8 +408,9 @@ export function FieldControl({ field, value, onChange, fetcher, locale = 'en', u
           id={field.key}
           type="number"
           placeholder={field.placeholder}
-          value={(value as string | number | undefined) ?? ''}
-          onChange={(e) => onChange(e.target.value)}
+          value={(value as string | number | null | undefined) ?? ''}
+          // A cleared input is null (no value), not "" — "" cannot be cast to numeric by data-filter.
+          onChange={(e) => onChange(e.target.value === '' ? null : e.target.value)}
           disabled={disabled}
           readOnly={readOnly}
         />

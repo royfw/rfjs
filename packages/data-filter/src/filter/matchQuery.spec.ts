@@ -124,3 +124,12 @@ describe('type coercion (#318)', () => {
     expect(typeTransfer(1, 'string')).toBe('1');
   });
 });
+
+describe('eq/neq on a field holding an array (intentional, see README)', () => {
+  it('both are false when only some elements equal the value', () => {
+    const f = { field: 'tags', dataType: 'string' as const, value: 'a' };
+    const row = { tags: ['a', 'b'] };
+    expect(matchQuery(row, { logic: 'and', filters: [{ ...f, operator: 'eq' }] })).toBe(false);
+    expect(matchQuery(row, { logic: 'and', filters: [{ ...f, operator: 'neq' }] })).toBe(false);
+  });
+});

@@ -1306,3 +1306,61 @@ describe('ConfigForm result mode:table', () => {
     await waitFor(() => expect(screen.getByText('Full Name')).toBeTruthy());
   });
 });
+
+describe('cleared Number field (#318)', () => {
+  const config = (required: boolean): FormConfig => ({
+    version: 1,
+    fields: [
+      { key: 'amount', label: 'Amount', component: 'Number', dataType: 'numeric', required },
+      {
+        key: 'note',
+        label: 'Note',
+        component: 'Input',
+        dataType: 'string',
+        conditional: {
+          logic: 'and',
+          filters: [{ field: 'amount', dataType: 'numeric', operator: 'lt', value: 100 }],
+        },
+      },
+    ],
+  });
+
+  it('hides the dependent field once the number is cleared (no crash)', async () => {
+    render(<ConfigForm config={config(false)} onSubmit={() => {}} />);
+    const amount = screen.getByRole('spinbutton', { name: 'Amount' });
+    fireEvent.change(amount, { target: { value: '50' } });
+    await waitFor(() => expect(screen.getByLabelText('Note')).toBeTruthy());
+    fireEvent.change(amount, { target: { value: '' } });
+    await waitFor(() => expect(screen.queryByLabelText('Note')).toBeNull());
+  });
+
+  it('omits a cleared optional number from the submitted payload', async () => {
+    const onSubmit = vi.fn();
+    render(<ConfigForm config={config(false)} onSubmit={onSubmit} />);
+    const amount = screen.getByRole('spinbutton', { name: 'Amount' });
+    fireEvent.change(amount, { target: { value: '50' } });
+    fireEvent.change(amount, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /submit/i }));
+    await waitFor(() => expect(onSubmit).toHaveBeenCalledOnce());
+    const payload = onSubmit.mock.calls[0]![0] as { data: Record<string, unknown> };
+    // Same as a cleared field before (''): undefined, never 0 or null.
+    expect(payload.data.amount).toBeUndefined();
+  });
+
+  it('blocks submit when a required number is cleared', async () => {
+    const onSubmit = vi.fn();
+    render(<ConfigForm config={config(true)} onSubmit={onSubmit} />);
+    const amount = screen.getByRole('spinbutton', { name: 'Amount' });
+    fireEvent.change(amount, { target: { value: '50' } });
+    fireEvent.change(amount, { target: { value: '' } });
+    fireEvent.click(screen.getByRole('button', { name: /submit/i }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(onSubmit).not.toHaveBeenCalled();
+  });
+
+  it('loads old data holding "" for a number without crashing', () => {
+    render(<ConfigForm config={config(false)} defaultValues={{ amount: '' }} onSubmit={() => {}} />);
+    expect((screen.getByRole('spinbutton', { name: 'Amount' }) as HTMLInputElement).value).toBe('');
+    expect(screen.queryByLabelText('Note')).toBeNull();
+  });
+});

@@ -105,7 +105,10 @@ the SQL engines:
 | `boolean` | Accept what `::boolean` accepts: real booleans and `true/false/t/f/yes/no/y/n/on/off/1/0` (trimmed, any case); anything else **throws** | `ok: "否"` with `eq true` → throws |
 | `date` | Parsed with `new Date(...)`; an unparseable date matches nothing (unchanged) | |
 
-- On a scalar field, `neq` is always the opposite of `eq`.
+- On a scalar field, `neq` is always the opposite of `eq`. When the field holds
+  an array (e.g. `tags: ["a", "b"]` under `dataType: 'string'`) they are not
+  opposites, by design: `eq` means every element equals the value, `neq` means
+  the value is absent. So `["a", "b"]` against `"a"` is false for both.
 - `isnull` / `isnotnull` never cast, so they never throw.
 - A missing or `null` field is unchanged: `eq` is false, `neq` is true.
 - No rounding: `0.1 + 0.2` `eq 0.3` is false, as in SQL.

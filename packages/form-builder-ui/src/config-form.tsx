@@ -96,6 +96,22 @@ export function buildActionMeta(opts: {
   };
 }
 
+/**
+ * Old saved data may hold `""` for a cleared Number field; the input now stores `null`.
+ * Normalize on load so a numeric conditional never sees `""` (data-filter throws on it).
+ */
+export function numberEmptiesToNull(
+  config: FormConfig,
+  values: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
+  if (!values) return values;
+  const out = { ...values };
+  for (const f of collectFieldItems(config)) {
+    if (f.component === 'Number' && out[f.key] === '') out[f.key] = null;
+  }
+  return out;
+}
+
 // ---------------------------------------------------------------------------
 // computePayload — pure function: strips conditionally-hidden field values
 // from the raw RHF values object (same logic as the submit handler).
@@ -181,11 +197,12 @@ export interface ConfigFormProps {
   onAction?: (name: string, payload: { data: Record<string, unknown>; meta: ActionMeta; response?: unknown }) => void;
 }
 
-export function ConfigForm({ config, defaultValues, onSubmit, submitLabel = 'Submit', locale = 'en', fetcher, uploadHandler, signatureTransport, onPayloadChange, metaProvider, onAction }: ConfigFormProps) {
+export function ConfigForm({ config, defaultValues: rawDefaultValues, onSubmit, submitLabel = 'Submit', locale = 'en', fetcher, uploadHandler, signatureTransport, onPayloadChange, metaProvider, onAction }: ConfigFormProps) {
   // Container ref for ResizeObserver-driven responsive collapse.
   const rootRef = React.useRef<HTMLFormElement>(null);
   const stackBelow = config.responsive?.stackBelow ?? 640;
   const narrow = useContainerBreakpoint(rootRef, stackBelow);
+  const defaultValues = numberEmptiesToNull(config, rawDefaultValues);
 
   // Keep the latest config reachable inside the stable resolver without re-creating it.
   const configRef = React.useRef(config);
