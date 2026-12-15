@@ -1,4 +1,5 @@
-import { normalizeFlow, type FlowDoc, type FlowEdge, type FlowNode } from "./schema";
+import { pathEdges } from "./path-edges";
+import type { FlowDoc, FlowEdge, FlowNode } from "./schema";
 
 export interface TraversalOptions {
   /** 是否把起點節點本身納入結果(仍受 filter 約束)。預設 false。 */
@@ -32,17 +33,6 @@ export function outgoingEdges(doc: FlowDoc): Map<string, FlowEdge[]> {
     else map.set(e.source, [e]);
   }
   return map;
-}
-
-/** 走訪用的邊:正常出邊 + 每個 `node.timeout` 轉成的虛擬 `trigger: "timeout"` 邊。 */
-function pathEdges(doc: FlowDoc): FlowEdge[] {
-  const d = normalizeFlow(doc);
-  const timeouts = d.nodes.flatMap((n): FlowEdge[] =>
-    n.timeout
-      ? [{ id: `${n.id}:timeout`, source: n.id, target: n.timeout.target, trigger: "timeout", ...(n.timeout.label !== undefined ? { label: n.timeout.label } : {}) }]
-      : [],
-  );
-  return [...d.edges, ...timeouts];
 }
 
 /** 依 target 分組的入邊索引(反向走訪用);每組維持陣列原始順序。 */

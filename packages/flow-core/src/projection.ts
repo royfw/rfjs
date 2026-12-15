@@ -1,3 +1,4 @@
+import { pathEdges } from "./path-edges";
 import { normalizeFlow, type FlowDoc, type FlowEdge, type FlowNode, type FlowNodeType } from "./schema";
 
 export interface ProjectOptions {
@@ -20,8 +21,9 @@ export function projectFlow(input: FlowDoc, options: ProjectOptions): FlowDoc {
     return n !== undefined && keep.has(n.type);
   };
 
+  // 含 node.timeout 的虛擬邊:被移除節點的逾時路徑也要能縮線接到後面的保留節點。
   const outgoing = new Map<string, FlowEdge[]>();
-  for (const e of doc.edges) {
+  for (const e of pathEdges(doc)) {
     const list = outgoing.get(e.source);
     if (list) list.push(e);
     else outgoing.set(e.source, [e]);
