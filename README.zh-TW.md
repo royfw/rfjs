@@ -47,7 +47,7 @@
 
 透過 `start-ts-by` CLI 發布的獨立專案模板。完整清單見 [templates/registry.json](templates/registry.json)。
 
-- **Apps**：`app-esbuild`、`app-tsdown`、`fastify-esbuild`、`fastify-tsdown`、`koa-esbuild`
+- **Apps**：`app-esbuild`、`app-tsdown`、`fastify-esbuild`、`fastify-tsdown`、`fastify-gql-tsdown`、`koa-esbuild`
 - **Libs**：`lib-esbuild`、`lib-tsdown`、`lib-rollup`、`lib-rolldown`
 - **CLI**：`bin-tsdown`
 - **Docs**：`docs-docsify`、`docs-vitepress`

@@ -47,7 +47,7 @@ The four filter packages layer together: `sql-filter` (generic engine) ← `pg-f
 
 Standalone project templates distributed via `start-ts-by` CLI. See [templates/registry.json](templates/registry.json) for the full registry.
 
-- **Apps**: `app-esbuild`, `app-tsdown`, `fastify-esbuild`, `fastify-tsdown`, `koa-esbuild`
+- **Apps**: `app-esbuild`, `app-tsdown`, `fastify-esbuild`, `fastify-tsdown`, `fastify-gql-tsdown`, `koa-esbuild`
 - **Libs**: `lib-esbuild`, `lib-tsdown`, `lib-rollup`, `lib-rolldown`
 - **CLI**: `bin-tsdown`
 - **Docs**: `docs-docsify`, `docs-vitepress`

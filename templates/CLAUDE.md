@@ -10,7 +10,7 @@ Templates are registered in `registry.json` and consumed by `start-ts-by` during
 
 | Category | Templates | Purpose |
 |----------|-----------|---------|
-| **apps** | `app-esbuild`, `app-tsdown`, `fastify-esbuild`, `fastify-tsdown`, `koa-esbuild` | Standalone applications (REST API, Koa) |
+| **apps** | `app-esbuild`, `app-tsdown`, `fastify-esbuild`, `fastify-tsdown`, `fastify-gql-tsdown`, `koa-esbuild` | Standalone applications (REST API, GraphQL, Koa) |
 | **libs** | `lib-esbuild`, `lib-tsdown`, `lib-rollup`, `lib-rolldown` | NPM-publishable TypeScript libraries |
 | **bins** | `bin-tsdown` | CLI tools with binary entry point |
 | **orm** | `orm-drizzle`, `orm-kysely`, `orm-prisma`, `orm-typeorm` | ORM wrapper libraries with migration/seed scripts |
@@ -23,7 +23,7 @@ Templates are registered in `registry.json` and consumed by `start-ts-by` during
 | Build Tool | Templates |
 |------------|-----------|
 | **esbuild** | `app-esbuild`, `fastify-esbuild`, `koa-esbuild`, `lib-esbuild`, `bull-api` |
-| **tsdown** | `app-tsdown`, `fastify-tsdown`, `lib-tsdown`, `bin-tsdown` |
+| **tsdown** | `app-tsdown`, `fastify-tsdown`, `fastify-gql-tsdown`, `lib-tsdown`, `bin-tsdown` |
 | **rollup** | `lib-rollup`, `docs-docsify`, `docs-vitepress` |
 | **rolldown** | `lib-rolldown` |
 
