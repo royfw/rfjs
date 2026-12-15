@@ -57,10 +57,10 @@ The same Fastify REST API template, built with tsdown.
 
 #### 🕸️ [fastify-gql-tsdown](./apps/fastify-gql-tsdown)
 
-Starting point for a Fastify GraphQL API, built with tsdown. It currently ships the same REST scaffold as `fastify-tsdown`; the GraphQL layer is not included yet.
+Fastify GraphQL API template built with tsdown: the `fastify-tsdown` REST scaffold plus a GraphQL endpoint.
 
-- **Framework**: Fastify 5.6+
-- **Features**: Swagger UI, validation, plugins
+- **Framework**: Fastify 5.6+ + mercurius
+- **Features**: `/graphql` endpoint with a sample schema and resolvers, GraphiQL at `/graphiql` (outside production), Swagger UI for the REST routes
 - **Build Tool**: tsdown
 
 #### 🎯 [koa-esbuild](./apps/koa-esbuild)
@@ -197,7 +197,7 @@ For complete documentation, see:
 | **app-tsdown**         | Optimized applications   | tsdown     | -         |
 | **fastify-esbuild**    | REST APIs, microservices | esbuild    | Fastify   |
 | **fastify-tsdown**     | REST APIs, microservices | tsdown     | Fastify   |
-| **fastify-gql-tsdown** | GraphQL APIs (scaffold)  | tsdown     | Fastify   |
+| **fastify-gql-tsdown** | GraphQL APIs             | tsdown     | Fastify   |
 | **koa-esbuild**        | Web apps, APIs           | esbuild    | Koa       |
 | **lib-esbuild**        | npm packages             | esbuild    | -         |
 | **lib-rollup**         | npm packages             | Rollup     | -         |
