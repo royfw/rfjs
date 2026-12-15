@@ -133,3 +133,11 @@ describe('eq/neq on a field holding an array (intentional, see README)', () => {
     expect(matchQuery(row, { logic: 'and', filters: [{ ...f, operator: 'neq' }] })).toBe(false);
   });
 });
+
+describe('numeric rejects non-decimal input (documented limits)', () => {
+  const lt = (amount: unknown) => () =>
+    matchQuery({ amount } as never, { logic: 'and', filters: [{ field: 'amount', dataType: 'numeric', operator: 'lt', value: 100 }] });
+  it.each(['NaN', 'Infinity', new Date(0)])('%o throws', (amount) => {
+    expect(lt(amount)).toThrow(/to numeric/);
+  });
+});

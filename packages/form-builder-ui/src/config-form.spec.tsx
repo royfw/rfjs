@@ -1358,6 +1358,54 @@ describe('cleared Number field (#318)', () => {
     expect(onSubmit).not.toHaveBeenCalled();
   });
 
+  // Input + dataType numeric also renders <input type="number"> and must behave the same.
+  const inputNumeric: FormConfig = {
+    version: 1,
+    sections: [{
+      id: 's1',
+      rows: [{
+        id: 'r1',
+        items: [
+          { id: 'f1', kind: 'field', key: 'amount', label: 'Amount', component: 'Input', dataType: 'numeric' },
+          {
+            id: 'f2', kind: 'field', key: 'note', label: 'Note', component: 'Input', dataType: 'string',
+            conditional: { logic: 'and', filters: [{ field: 'amount', dataType: 'numeric', operator: 'lt', value: 100 }] },
+          },
+          {
+            id: 'f3', kind: 'field', key: 'empty', label: 'Empty', component: 'Input', dataType: 'string',
+            conditional: { logic: 'and', filters: [{ field: 'amount', dataType: 'numeric', operator: 'isnull', value: 0 }] },
+          },
+          { id: 'b1', kind: 'button', label: 'Clear', action: { type: 'clear', fields: ['amount'] } },
+        ],
+      }],
+    }],
+  };
+
+  it('Input + numeric: clearing does not crash and follows null semantics', async () => {
+    render(<ConfigForm config={inputNumeric} onSubmit={() => {}} />);
+    const amount = screen.getByRole('spinbutton', { name: 'Amount' });
+    fireEvent.change(amount, { target: { value: '50' } });
+    await waitFor(() => expect(screen.getByLabelText('Note')).toBeTruthy());
+    expect(screen.queryByLabelText('Empty')).toBeNull();
+    fireEvent.change(amount, { target: { value: '' } });
+    await waitFor(() => expect(screen.queryByLabelText('Note')).toBeNull());
+    expect(screen.getByLabelText('Empty')).toBeTruthy();
+  });
+
+  it('Input + numeric: the clear action does not crash', async () => {
+    render(<ConfigForm config={inputNumeric} defaultValues={{ amount: '50' }} onSubmit={() => {}} />);
+    expect(screen.getByLabelText('Note')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
+    await waitFor(() => expect(screen.queryByLabelText('Note')).toBeNull());
+    expect((screen.getByRole('spinbutton', { name: 'Amount' }) as HTMLInputElement).value).toBe('');
+  });
+
+  it('Input + numeric: old data holding "" loads without crashing', () => {
+    render(<ConfigForm config={inputNumeric} defaultValues={{ amount: '' }} onSubmit={() => {}} />);
+    expect(screen.queryByLabelText('Note')).toBeNull();
+    expect(screen.getByLabelText('Empty')).toBeTruthy();
+  });
+
   it('loads old data holding "" for a number without crashing', () => {
     render(<ConfigForm config={config(false)} defaultValues={{ amount: '' }} onSubmit={() => {}} />);
     expect((screen.getByRole('spinbutton', { name: 'Amount' }) as HTMLInputElement).value).toBe('');

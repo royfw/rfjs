@@ -104,6 +104,8 @@ resolvePath(data, 'user.missing', { fallbackOnEmpty: false }); // null instead o
 - 單值欄位上,`neq` 永遠是 `eq` 的相反。欄位值是陣列時(例如 `dataType: 'string'` 配
   `tags: ["a", "b"]`)兩者刻意不互為相反:`eq` 是每個元素都等於該值,`neq` 是該值不存在。
   所以 `["a", "b"]` 對 `"a"` 兩者都是 false。
+- `numeric` 只接受十進位文字(`" 42 "`、`"-.5"`、`"1e2"`)。`"NaN"` 和 `"Infinity"` 會被拒絕,
+  雖然 PG 接受。數值欄位裡的 `Date` 物件也會拋錯;以前會被當成 epoch 毫秒比對。
 - `isnull` / `isnotnull` 不轉型,所以不會拋錯。
 - 欄位不存在或為 `null` 時行為不變:`eq` 為 false,`neq` 為 true。
 - 不做四捨五入:`0.1 + 0.2` `eq 0.3` 為 false,跟 SQL 一樣。

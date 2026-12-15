@@ -109,6 +109,9 @@ the SQL engines:
   an array (e.g. `tags: ["a", "b"]` under `dataType: 'string'`) they are not
   opposites, by design: `eq` means every element equals the value, `neq` means
   the value is absent. So `["a", "b"]` against `"a"` is false for both.
+- `numeric` accepts only decimal text (`" 42 "`, `"-.5"`, `"1e2"`). It rejects
+  `"NaN"` and `"Infinity"`, although PG accepts them. A `Date` object in a
+  numeric field also throws; it used to compare as epoch milliseconds.
 - `isnull` / `isnotnull` never cast, so they never throw.
 - A missing or `null` field is unchanged: `eq` is false, `neq` is true.
 - No rounding: `0.1 + 0.2` `eq 0.3` is false, as in SQL.
