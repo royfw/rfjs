@@ -1,7 +1,8 @@
 /**
  * E2E for `dateMode: 'isoText'` (legacy dialect). Self-skips without
- * PG_E2E_URLS — see the header of jsonb-query.e2e.spec.ts. Needs PG 15+ (ICU
- * database creation); verified on 16 and 17:
+ * PG_E2E_URLS — see the header of jsonb-query.e2e.spec.ts. The ICU-database
+ * pass needs PG 15+ and is skipped on older servers (CI runs PG 11); verified
+ * on 11 (default db only), 16 and 17:
  *   docker run -d --name jsonb-e2e-pg16 -e POSTGRES_PASSWORD=e2e -p 54316:5432 postgres:16-alpine
  *   docker run -d --name jsonb-e2e-pg17 -e POSTGRES_PASSWORD=e2e -p 54317:5432 postgres:17-alpine
  *
@@ -80,7 +81,23 @@ const CASES: Array<[string, JsonbCondition]> = [
   ],
 ];
 
+// ICU as a database default collation needs PG 15+ (`locale_provider`).
+async function supportsIcuDb(url: string): Promise<boolean> {
+  const c = new Client({ connectionString: url });
+  await c.connect();
+  try {
+    const r = await c.query<{ v: number }>(`select current_setting('server_version_num')::int as v`);
+    return r.rows[0].v >= 150000;
+  } finally {
+    await c.end();
+  }
+}
+const ICU_URLS = new Set(
+  (await Promise.all(URLS.map(async (u) => ((await supportsIcuDb(u)) ? u : null)))).filter((u): u is string => u !== null),
+);
+
 function targets(url: string): Array<[string, string]> {
+  if (!ICU_URLS.has(url)) return [['default db', url]];
   const icu = new URL(url);
   icu.pathname = `/${ICU_DB}`;
   return [
@@ -91,7 +108,7 @@ function targets(url: string): Array<[string, string]> {
 
 describe.skipIf(URLS.length === 0)('dateMode isoText e2e', () => {
   beforeAll(async () => {
-    for (const url of URLS) {
+    for (const url of ICU_URLS) {
       const admin = new Client({ connectionString: url });
       await admin.connect();
       const exists = await admin.query('select 1 from pg_database where datname = $1', [ICU_DB]);
