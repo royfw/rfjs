@@ -92,6 +92,24 @@ JSONB engines, so a filter tree stays portable across engines.
 
 **Logic operators**: `and`, `or`, `nor`, `not`
 
+### Type coercion
+
+Values are coerced the way the legacy SQL dialect does it (`#>>` extracts the
+field as text, then casts by `dataType`), so the in-memory engine agrees with
+the SQL engines:
+
+| dataType | Rule | Example |
+|----------|------|---------|
+| `string` | Compare the text form | `{ n: 1 }` `eq "1"` → true, `neq "1"` → false |
+| `numeric` | Cast like `::numeric`; text PG cannot cast **throws** | `amount: ""` or `"abc"` with `lt 100` → `Error: [data-filter] cannot cast "" to numeric` |
+| `boolean` | Accept what `::boolean` accepts: real booleans and `true/false/t/f/yes/no/y/n/on/off/1/0` (trimmed, any case); anything else **throws** | `ok: "否"` with `eq true` → throws |
+| `date` | Parsed with `new Date(...)`; an unparseable date matches nothing (unchanged) | |
+
+- On a scalar field, `neq` is always the opposite of `eq`.
+- `isnull` / `isnotnull` never cast, so they never throw.
+- A missing or `null` field is unchanged: `eq` is false, `neq` is true.
+- No rounding: `0.1 + 0.2` `eq 0.3` is false, as in SQL.
+
 ### Condition vocabulary — validate before you evaluate
 
 A condition can be perfectly well-*shaped* and still name a `dataType` or

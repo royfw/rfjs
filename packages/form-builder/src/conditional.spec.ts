@@ -68,4 +68,13 @@ describe('evaluateConditional', () => {
       expect(evaluateConditional(rule, { age: '10' } as never)).toBe(false);
     });
   });
+
+  it('returns false instead of throwing when a value cannot be cast (cleared Number input)', () => {
+    const rule: ConditionalRule = {
+      logic: 'and',
+      filters: [{ field: 'amount', dataType: 'numeric', operator: 'gt', value: 100 }],
+    };
+    expect(evaluateConditional(rule, { amount: '' })).toBe(false);
+    expect(evaluateConditional(rule, { amount: '150' })).toBe(true);
+  });
 });
