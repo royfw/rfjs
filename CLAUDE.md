@@ -132,11 +132,11 @@ Rule of thumb: **edit** with `filter-builder(-ui)`, **execute** with `pg-filter`
 
 Each template in `templates/` is a **standalone project** with its own `package.json`, `node_modules`, and build config. They are NOT part of the pnpm workspace. Templates are registered in `templates/registry.json` and consumed by the `start-ts-by` CLI.
 
-When modifying a template, work inside the template's directory directly (e.g., `templates/apps/fastify-gql-tsdown/`). Use `pnpm install` and `pnpm dev/test/build` within that directory.
+When modifying a template, work inside the template's directory directly (e.g., `templates/apps/fastify-tsdown/`). Use `pnpm install` and `pnpm dev/test/build` within that directory.
 
 ### Template build tools
 - **esbuild**: `app-esbuild`, `fastify-esbuild`, `koa-esbuild`, `lib-esbuild`
-- **tsdown**: `app-tsdown`, `fastify-tsdown`, `fastify-gql-tsdown`, `lib-tsdown`, `bin-tsdown`
+- **tsdown**: `app-tsdown`, `fastify-tsdown`, `lib-tsdown`, `bin-tsdown`
 - **Rollup**: `lib-rollup`
 - **Rolldown**: `lib-rolldown`
 
