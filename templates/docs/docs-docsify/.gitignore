@@ -404,3 +404,4 @@ test-results*
 .env.*
 !.env.example
 *.tsbuildinfo
+.test
